@@ -56,7 +56,11 @@ function render(x,offline=false){
  add(detail,'p',Object.entries(states).map(([s,n])=>s==='reporte pendiente'?'Reporte pendiente':s+' · '+n).join('  /  '))
  }
  }
- add(card,'p',(g.linea_vencida?'Línea vencida · ':'')+'DraftKings vía ESPN · '+([g.linea.details,g.linea.overUnder!=null?'Total '+g.linea.overUnder:null].filter(Boolean).join(' · ')||'Sin línea confirmada'))
+ const line=g.linea||{},stamp=Date.parse(g.linea_utc)
+ const expired=offline||g.linea_vencida||!Number.isFinite(stamp)||Date.now()<stamp||Date.now()-stamp>=x.minutos*60000||Date.now()>=Date.parse(g.utc)
+ const values=[line.details??(line.spread!=null?'Spread reportado '+line.spread:null),line.overUnder!=null?'Total '+line.overUnder:null].filter(Boolean).join(' · ')
+ const state=g.estado_linea==='Prepartido'&&expired?'':g.estado_linea
+ add(card,'p','DraftKings vía ESPN · '+(values?[(expired?'Archivo vencido':'Prepartido'),values,stamp?fmt(stamp)+' CDMX':'',state==='Prepartido'?'':state].filter(Boolean).join(' · '):state||'Sin línea confirmada'),values&&expired?'warn':'')
  for(const t of g.contexto)add(card,'small',t.equipo+' · Descanso '+(t.descanso??'—')+' d · '+(t.km??'—')+' km · Plantilla '+(t.plantilla??'—')+(t.archivo?' (archivo SDV)':''))
  }
  for(const s of x.sdv||[]){

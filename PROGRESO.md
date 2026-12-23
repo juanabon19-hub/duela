@@ -21,3 +21,5 @@ PDF del 22/12/26 20:45 ET comprobado en 10 páginas. 41 registros del 22 y 110 d
 Archivo SDV · 31 pruebas locales superadas. La PC debe confirmar disponibilidad de CSV, temporadas, minutos y jugadas. Pendientes actas directas bloqueadas, posesiones SDV y cuotas ESPN. Fase 1 abierta.
 
 Verificación Pages · Corregida comparación de tuplas con arreglos JSON. 34 pruebas locales aprobadas. Pendiente confirmación pública en Windows.
+
+- Fase 1 · Consultas ESPN separadas, cruce por fecha y equipos con SDV, archivo de líneas y estado por partido. Pendiente verificar acceso desde la PC.

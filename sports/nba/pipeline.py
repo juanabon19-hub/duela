@@ -45,6 +45,9 @@ def build():
         try:
             pull(f,today)
             report(c,today,data)
+            archived={t["equipo"] for g in data["partidos"] for t in g["contexto"] if t.get("archivo")}
+            if archived:
+                f.estado["Plantillas de respaldo"]=f"{len(archived)} equipos de archivo SDV · sin confirmar para hoy"
         except Exception as exc:
             f.estado["Archivo SDV"]="Error · "+type(exc).__name__
             print("Error SDV",exc,flush=True)

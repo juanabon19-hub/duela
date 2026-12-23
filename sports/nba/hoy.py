@@ -1,3 +1,4 @@
+from sports.nba.mercado import draft,blocked,references,numeric_id
 import csv, math, re, json
 from pathlib import Path
 from collections import defaultdict
@@ -47,11 +48,11 @@ def espn(path,today):
         teams={x["homeAway"]:x for x in comp["competitors"]}
         a,h=[code(teams[t]["team"]["abbreviation"]) for t in ("away","home")]
         require((a,h) not in res,"ESPN duplicado")
-        odds=next((o for o in comp.get("odds",[]) if "draftkings" in o.get("provider",{}).get("name","").lower()),{})
+        odds=draft(comp.get("odds"))
         st={"pre":1,"in":2,"post":3}.get(e["status"]["type"]["state"],0)
         res[a,h]=dict(id=e["id"],utc=e["date"],estado=st,marcador=[teams[t].get("score") for t in ("away","home")] if st>1 else None,
-            equipos={code(x["team"]["abbreviation"]):x["team"]["id"] for x in teams.values()},
-            linea={k:odds[k] for k in ("details","overUnder","spread") if odds.get(k) is not None})
+            equipos={code(x["team"]["abbreviation"]):str(x["team"]["id"]) for x in teams.values() if numeric_id(x["team"].get("id"))},
+            linea=odds)
     return res
 
 def pdf(path,today):
@@ -178,7 +179,9 @@ def snapshot(f,today):
     if e is not None:
         store("ESPN",{a+"@"+h:x for (a,h),x in e.items()},f.last["ESPN"])
     e=e or {}
-    ids={k:v for game in e.values() for k,v in game["equipos"].items()}
+    from sports.nba.sdv import IDS
+    ids={v:str(k) for k,v in IDS.items()}
+    ids.update({k:v for game in e.values() for k,v in game["equipos"].items()})
     keys={(r[4],r[5]):r for r in rows}
     for (a,h),event in e.items():
         keys.setdefault((a,h),(None,str(today),event["estado"],event["utc"],a,h,""))
@@ -207,6 +210,8 @@ def snapshot(f,today):
         if pdf_old:
             f.estado["PDF guardado"]="Vencido · último reporte de la fecha"
     inj=read("Lesiones ESPN",ESPN+"injuries",lambda p:json.loads(p.read_bytes())["injuries"]) if keys else None
+    if f.estado.get("Lesiones ESPN","").startswith("Vencida"):
+        inj=None
     if inj:
         store("Lesiones ESPN",inj,f.last["Lesiones ESPN"])
     try:
@@ -216,22 +221,34 @@ def snapshot(f,today):
         corrections={}
         f.estado["Captura local"]="Formato CSV incorrecto"
     squads={}
-    for t,id_ in ids.items():
+    teams_today={team for pair in keys for team in pair}
+    paused=blocked(f,"ESPN") and blocked(f,"Lesiones ESPN")
+    for t in sorted(teams_today & ids.keys()):
+        if paused:
+            break
+        id_=ids[t]
         roster=read("Plantilla "+t,ESPN+"teams/"+id_+"/roster",lambda p:json.loads(p.read_bytes())["athletes"],N["plantilla_min"])
-        if roster:
+        paused=blocked(f,"Plantilla "+t)
+        if isinstance(roster,list) and roster and not f.estado.get("Plantilla "+t,"").startswith("Vencida"):
             squads[t]=len(roster)
             store("Plantilla "+t,roster,f.last["Plantilla "+t])
     local_view={}
     games=[]
     for (a,h),(gid,d,state,utc,_,_,venue) in sorted(keys.items(),key=lambda v:v[1][3]):
         label=a+"@"+h
-        event=e.get((a,h),{})
+        event=e.get((a,h),{}) if fresh_espn else {}
         entries=official.get(label,[])
         teams={r[0] for r in entries}
         pending=any(x[2]=="Pendiente" for x in entries)
         report="PDF recibido" if len(teams)==2 and not pending else "Reporte oficial incompleto"
         if report!="PDF recibido" and isinstance(inj,list):
-            alt=[v for v in inj if isinstance(v,dict) and (str(v.get("id")) in [ids.get(a),ids.get(h)] or code(v.get("abbreviation")) in (a,h))]
+            alt=[]
+            for v in inj:
+                if not isinstance(v,dict) or not v.get("injuries"):
+                    continue
+                team=v["team"] if isinstance(v.get("team"),dict) else v
+                if code(team.get("abbreviation")) in (a,h) or str(team.get("id")) in (ids.get(a),ids.get(h)):
+                    alt.append(v)
             if alt:
                 report+=" · ESPN disponible"
                 store("Respaldo "+label,alt)
@@ -258,18 +275,21 @@ def snapshot(f,today):
         games.append(dict(partido=label,utc=utc,estado=event.get("estado",state),fuente="Fixture Download" if fallback else ("NBA" if gid else "ESPN"),
             marcador=local or event.get("marcador") or alt_scores.get((a,h)),acta=bool(local),reporte=report,
             disponibilidad=availability(entries),lesiones=sum(bool(x[1]) for x in entries),contexto=context,linea=event.get("linea",{})))
-    if local_view:
-        store("Consolidado privado",local_view)
-    if keys:
-        f.estado["Líneas ESPN"] = str(sum(bool(g["linea"]) for g in games))+" de "+str(len(keys))+" partidos con línea de DraftKings"
-        f.estado["Plantillas ESPN"]=str(len(squads))+" de "+str(len({t for k in keys for t in k}))+" equipos"
     stale=not (fresh_nba or fresh_espn or (fallback and alt_ok))
-    if stale and not games:
+    if games:
+        references(f,today,games,e,read,store,previous,now,stale)
+        for game in games:
+            item=local_view[game["partido"]]
+            if item["linea"].get("fuente")!="Manual":
+                item["linea"]={} if game["linea_vencida"] else game["linea"]
+        store("Consolidado privado",local_view)
+        f.estado["Plantillas ESPN"]=f"{len(squads)} de {len(teams_today)} confirmadas"+(" · consulta pausada por rechazo HTTP" if paused else "")
+    elif stale:
         games=previous("Jornada") or []
+        for g in games:
+            g.update(linea_vencida=bool(g["linea"]),estado_linea="Calendario vencido")
     if fallback:
         f.estado["Calendario de respaldo"]="Solo horarios y marcadores disponibles · sin actas"
     if not stale:
         store("Jornada",games)
-    for g in games:
-        g["linea_vencida"]=bool(g["linea"]) and (f.estado.get("ESPN","").startswith("Vencida") or "ESPN" not in f.last)
     return dict(fecha=str(today),partidos=games,vencido=stale,lecturas=dict(f.last))
