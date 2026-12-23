@@ -115,10 +115,10 @@
       "linea": {
         "details": "DAL -3.5",
         "spread": 3.5,
-        "overUnder": 221.5
+        "overUnder": 222.5
       },
       "linea_vencida": false,
-      "linea_utc": "2026-12-23T02:49:18.729005+00:00",
+      "linea_utc": "2026-12-23T03:16:29.762845+00:00",
       "origen_linea": "ESPN Core DAL@GSW",
       "estado_linea": "Prepartido"
     }
@@ -126,9 +126,10 @@
   "vencido": false,
   "lecturas": {
     "Fixture Download 2026\u201327": "2026-12-23T03:01:30.145656+00:00",
-    "PDF NBA 22:00 ET": "2026-12-23T03:01:34.204212+00:00",
+    "PDF NBA 22:15 ET": "2026-12-23T03:16:24.363095+00:00",
     "Calendario ESPN v\u00eda SDV": "2026-12-23T02:49:11.235765+00:00",
-    "ESPN Core DAL@GSW": "2026-12-23T02:49:18.729005+00:00"
+    "ESPN Core DAL@GSW": "2026-12-23T03:16:29.762845+00:00",
+    "SDV \u00b7 acciones 2024": "2026-12-23T03:16:32.159833+00:00"
   },
   "sdv": [
     {
@@ -220,13 +221,18 @@
     {
       "fin": 2024,
       "cajas": 1319,
-      "rotaciones": 0,
-      "periodos": 0,
+      "rotaciones": 1032,
+      "periodos": 1318,
       "equipos": 1319,
       "jugadores": 28366,
-      "acciones": 0,
+      "acciones": 614447,
       "plantillas": 0,
       "archivos": {
+        "acciones": [
+          614447,
+          "2026-12-23T03:17:37.985322+00:00",
+          ""
+        ],
         "equipos": [
           2638,
           "2026-12-23T02:46:37.154867+00:00",
@@ -247,7 +253,7 @@
     "cajas": 0,
     "minutos": 0,
     "detalle": 0,
-    "cortes": 35,
+    "cortes": 40,
     "errores": 5,
     "jugadas": 0,
     "plantillas": 0
@@ -315,22 +321,22 @@
   "fuentes": {
     "Calendario NBA": "Error \u00b7 HTTP 403",
     "ESPN": "Error \u00b7 HTTP 403",
-    "Fixture Download 2026\u201327": "Actualizada",
-    "PDF NBA 22:00 ET": "Actualizada",
+    "Fixture Download 2026\u201327": "Cach\u00e9 vigente",
+    "PDF NBA 22:15 ET": "Actualizada",
     "Lesiones ESPN": "Error \u00b7 HTTP 403",
     "Calendario ESPN v\u00eda SDV": "Cach\u00e9 vigente",
-    "ESPN Core DAL@GSW": "Cach\u00e9 vigente",
+    "ESPN Core DAL@GSW": "Actualizada",
     "L\u00edneas ESPN": "1 con l\u00ednea \u00b7 0 sin l\u00ednea verificable \u00b7 0 sin confirmar \u00b7 2 fuera de prepartido",
     "Plantillas ESPN": "0 de 6 confirmadas \u00b7 consulta pausada por rechazo HTTP",
     "Calendario de respaldo": "Solo horarios y marcadores disponibles \u00b7 sin actas",
     "Actas NBA": "Pausa tras rechazo HTTP \u00b7 se conserva la \u00faltima copia",
-    "SDV \u00b7 acciones 2025": "Error \u00b7 TimeoutError",
+    "SDV \u00b7 acciones 2024": "614447 filas",
     "Plantillas de respaldo": "6 equipos de archivo SDV \u00b7 sin confirmar para hoy",
     "Historial": "Parcial \u00b7 consultar incidencias de actas"
   },
   "fase": 1,
-  "utc": "2026-12-23T03:05:59.634641+00:00",
-  "id": "d58a0b02e2804768b3b5f8bf03624a5d",
+  "utc": "2026-12-23T03:17:40.289234+00:00",
+  "id": "cd8876e2b78f4aab83b3ae38e20c8fe2",
   "minutos": 15,
   "refresco": 60
 }
