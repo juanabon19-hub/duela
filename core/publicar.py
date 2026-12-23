@@ -5,6 +5,7 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
+sys.path.insert(0,str(ROOT))
 C = json.loads(Path("config.json").read_text())
 LOCAL = Path("datos")
 LOCAL.mkdir(exist_ok=True)
@@ -49,10 +50,8 @@ def fetch(url):
         return r.read().decode("utf8")
 
 def sample():
-    result = json.loads(fetch("https://api.github.com/repos/"+REPO+"?v="+uuid.uuid4().hex))
-    if result["full_name"] != REPO or result["private"]:
-        raise ValueError("Repositorio incorrecto o privado")
-    return dict(utc=now().isoformat(), id=uuid.uuid4().hex, minutos=C["minutos"], refresco=C["refresco_s"])
+    from sports.nba.pipeline import build
+    return dict(build(),utc=now().isoformat(), id=uuid.uuid4().hex, minutos=C["minutos"], refresco=C["refresco_s"])
 
 def verify(expected, wait=True):
     if not expected.get("id"):
@@ -103,77 +102,18 @@ def update():
     write(DATA,data)
     try:
         git("add","--","docs/datos.json")
-        git("commit","-m","Corte de prueba "+data["utc"],"--","docs/datos.json")
+        git("commit","-m","Jornada NBA "+data["utc"],"--","docs/datos.json")
     except Exception:
         git("restore","--staged","--worktree","--","docs/datos.json")
         raise
     send()
     verify(data)
+    (LOCAL/"fase1_lista").touch()
     return data
-
-def backup():
-    import zipfile
-    path=LOCAL/"Duela_viejo.zip"
-    if not path.exists():
-        tmp=path.with_suffix(".tmp")
-        with urlopen("https://codeload.github.com/dnklrghst/duela-nba/zip/refs/heads/main",timeout=90) as src, tmp.open("wb") as out:
-            import shutil
-            shutil.copyfileobj(src,out)
-        with zipfile.ZipFile(tmp) as z:
-            if not z.namelist() or z.testzip():
-                raise ValueError("Respaldo incompleto")
-        tmp.replace(path)
-    print("Respaldo",path,flush=True)
-
-def install():
-    run(sys.executable,"-m","unittest","discover","-s","core")
-    backup()
-    if run("gh","api","user","--jq",".login")!=USER:
-        raise ValueError("Cuenta incorrecta")
-    git("config","user.name","Duela")
-    git("config","user.email","370585683+"+USER+"@users.noreply.github.com")
-    git("config","--replace-all","credential.https://github.com.helper","")
-    git("config","--add","credential.https://github.com.helper","!gh auth git-credential")
-    if "origin" not in git("remote").splitlines():
-        git("remote","add","origin",REMOTE)
-    check()
-    if not (LOCAL/"repo.json").exists():
-        created=json.loads(run("gh","api","user/repos","--input","-",body=json.dumps({"name":"duela","private":False})))
-        write(LOCAL/"repo.json",created["id"])
-    if json.loads(run("gh","api","repos/"+REPO))["id"]!=read(LOCAL/"repo.json"):
-        raise ValueError("Cambió el repositorio de destino")
-    if not git("ls-remote","--heads","origin","main"):
-        send()  # rama inicialmente vacía
-    else:
-        sync()
-    pages="repos/"+REPO+"/pages"
-    try:
-        cfg=json.loads(run("gh","api",pages))
-    except RuntimeError as e:
-        if "404" not in str(e):
-            raise
-        cfg=json.loads(run("gh","api",pages,"--input","-",body=json.dumps({"build_type":"legacy","source":{"branch":"main","path":"/docs"}})))
-    if cfg["source"]["path"]!="/docs" or cfg["source"]["branch"]!="main":
-        raise ValueError("Revisar origen de Pages")
-    cuts=[]
-    for i in range(C["confirmaciones"]):
-        print("Prueba",i+1,"de",C["confirmaciones"],flush=True)
-        cuts.append(update()["utc"])
-    print(tasks("crear"))
-    sync()
-    Path("PROGRESO.md").write_text("# Fase 0\nRespaldo y tarea configurados. Cortes confirmados en UTC\n\n"+"\n".join("- "+t for t in cuts)+"\n\nPendiente — confirmar fase 1. Sin errores en esta serie.\n",encoding="utf8")
-    git("commit","-m","Registrar comprobaciones","--","PROGRESO.md")
-    send()
-    print("FASE 0 COMPLETA",SITE)
-
-def tasks(mode):
-    return run("powershell.exe","-NoProfile","-NonInteractive","-Command",
-               Path("core/tarea.ps1").read_text(encoding="utf8").replace("MODO_DUELA",mode))
 
 def main(mode):
     if mode=="instalar":
-        print(tasks("revisar"))
-        install()
+        raise ValueError("La base ya está instalada. Usa Actualizar.cmd")
     elif mode=="verificar":
         verify(read(DATA),False)
     elif mode=="actualizar":

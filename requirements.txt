@@ -1,0 +1,2 @@
+pdfplumber>=0.11.4,<0.12
+tzdata>=2024.1

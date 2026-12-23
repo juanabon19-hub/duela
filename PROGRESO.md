@@ -5,4 +5,11 @@ Respaldo y tarea configurados. Cortes confirmados en UTC
 - 2026-12-23T00:59:23.057140+00:00
 - 2026-12-23T01:00:14.286343+00:00
 
-Pendiente — confirmar fase 1. Sin errores en esta serie.
+Fase 1 autorizada. Sin errores en esta serie.
+
+# Fase 1 · Verificación pendiente
+Hecho — Fase 0 confirmada en Windows. Integración de fuentes, SQLite, controles y tablero preparados.
+Pendiente — Validar jornada real en la PC, cobertura de tres temporadas y publicación automática.
+Errores — Consultar datos/tarea.log y errores de SQLite. No se han probado los servicios en vivo aquí.
+Proyecciones, picks y lectura de Stake desactivados.
+Pruebas — 19 controles locales superados con datos de prueba. Integración y respaldo de pantalla comprobados en simulación.

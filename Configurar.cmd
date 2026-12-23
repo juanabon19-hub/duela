@@ -1,6 +1,4 @@
 @echo off
 cd /d "%~dp0"
-".venv\Scripts\python.exe" -X utf8 core\publicar.py instalar
-set "rc=%errorlevel%"
+echo Duela ya esta configurada. Para actualizar usa Actualizar.cmd.
 pause
-exit /b %rc%

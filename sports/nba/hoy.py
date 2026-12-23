@@ -1,0 +1,231 @@
+import csv, math, re, json
+from pathlib import Path
+from collections import defaultdict
+from datetime import timedelta,datetime
+from core.datos import N,MX,ET,now,iso,items,require,season
+
+ESPN="https://site.api.espn.com/apis/site/v2/sports/basketball/nba/"
+ALIAS={"GS":"GSW","WSH":"WAS","SA":"SAS","NY":"NYK","NO":"NOP","UTAH":"UTA","PHO":"PHX","BRK":"BKN","CHA":"CHA","CHH":"CHA"}
+# Coordenadas aproximadas de la ciudad local. Se omiten sedes neutrales.
+LOC=dict(zip("ATL BOS BKN CHA CHI CLE DAL DEN DET GSW HOU IND LAC LAL MEM MIA MIL MIN NOP NYK OKC ORL PHI PHX POR SAC SAS TOR UTA WAS".split(),
+[(33.75,-84.39),(42.36,-71.06),(40.68,-73.98),(35.23,-80.84),(41.88,-87.63),(41.5,-81.69),(32.78,-96.8),(39.74,-104.99),(42.33,-83.05),(37.77,-122.42),(29.76,-95.37),(39.77,-86.16),(33.96,-118.35),(34.05,-118.24),(35.15,-90.05),(25.76,-80.19),(43.04,-87.91),(44.98,-93.27),(29.95,-90.07),(40.75,-73.99),(35.47,-97.52),(28.54,-81.38),(39.95,-75.17),(33.45,-112.07),(45.52,-122.68),(38.58,-121.49),(29.42,-98.49),(43.65,-79.38),(40.76,-111.89),(38.9,-77.04)]))
+def code(v):
+    return ALIAS.get(v,v)
+def km(a,b):
+    if a not in LOC or b not in LOC:
+        return None
+    x,y,u,v=map(math.radians,(*LOC[a],*LOC[b]))
+    return round(2*N["km_radio"]*math.asin(math.sqrt(math.sin((x-u)/2)**2+math.cos(x)*math.cos(u)*math.sin((y-v)/2)**2)))
+
+def schedule(path,today):
+    rows=[]; seen=set()
+    for block in items(path,"gameDates"):
+        for g in block["games"]:
+            if not g.get("gameDateTimeUTC"):
+                continue
+            utc=iso(g["gameDateTimeUTC"])
+            d=utc.astimezone(MX).date()
+            if season(d)!=season(today):
+                continue
+            a,h=[g[k]["teamTricode"] for k in ("awayTeam","homeTeam")]
+            if not a or not h or "TBD" in (a,h):
+                continue
+            key=(str(d),a,h)
+            require(key not in seen and g["gameId"] not in seen,"Calendario duplicado")
+            seen.update((key,g["gameId"]))
+            rows.append((g["gameId"],str(d),g["gameStatus"],utc.isoformat(),a,h,
+                         "" if g.get("isNeutral") in (True,1,"1") else g.get("arenaCity","")))
+    require(rows,"Calendario vacío o de otra temporada")
+    return rows
+
+def espn(path,today):
+    res={}
+    for e in json.loads(path.read_bytes())["events"]:
+        if iso(e["date"]).astimezone(MX).date()!=today:
+            continue
+        comp=e["competitions"][0]
+        teams={x["homeAway"]:x for x in comp["competitors"]}
+        a,h=[code(teams[t]["team"]["abbreviation"]) for t in ("away","home")]
+        require((a,h) not in res,"ESPN duplicado")
+        odds=next((o for o in comp.get("odds",[]) if "draftkings" in o.get("provider",{}).get("name","").lower()),{})
+        st={"pre":1,"in":2,"post":3}.get(e["status"]["type"]["state"],0)
+        res[a,h]=dict(id=e["id"],utc=e["date"],estado=st,marcador=[teams[t].get("score") for t in ("away","home")] if st>1 else None,
+            equipos={code(x["team"]["abbreviation"]):x["team"]["id"] for x in teams.values()},
+            linea={k:odds[k] for k in ("details","overUnder","spread") if odds.get(k) is not None})
+    return res
+
+def pdf(path,today):
+    import pdfplumber
+    data=defaultdict(list)
+    day=match=team=None
+    with pdfplumber.open(path) as doc:
+        cols=None
+        for page in doc.pages:
+            lines=defaultdict(list)
+            for w in page.extract_words():
+                lines[round(w["top"]/3)].append(w)
+            for words in sorted(lines.values(),key=lambda ws:ws[0]["top"]):
+                ws=sorted(words,key=lambda w:w["x0"])
+                heads={w["text"]:w["x0"] for w in ws}
+                if {"Team","Player","Matchup"}<=heads.keys() and ("Current" in heads or "Status" in heads):
+                    cols=[heads["Matchup"],heads["Team"],heads["Player"],heads.get("Current",heads.get("Status")),heads.get("Reason",page.width)]
+                    continue
+                if not cols:
+                    continue
+                fields=[""]*6
+                for w in ws:
+                    i=sum(w["x0"]>=x-4 for x in cols)
+                    fields[i]+=" "+w["text"]
+                when,m,t,p,s,r=[x.strip() for x in fields]
+                dt=re.search(r"\d{1,2}/\d{1,2}/\d{2,4}",when)
+                if dt:
+                    day=datetime.strptime(dt[0],"%m/%d/%Y" if len(dt[0].split("/")[-1])==4 else "%m/%d/%y").date()
+                    match=team=None
+                if "@" in m:
+                    match=m.replace(" ","")
+                    team=None
+                if day!=today or not match:
+                    continue
+                if t and t not in ("Team","Status"):
+                    team=t
+                if not team:
+                    continue
+                if "NOT YET SUBMITTED" in " ".join(fields).upper():
+                    data[match].append([team,"","Pendiente",""])
+                elif p and s in ("Out","Doubtful","Questionable","Probable","Available"):
+                    data[match].append([team,p,s,r])
+    require(data,"Sin filas verificables para hoy")
+    return dict(data)
+
+def injuries(f,today):
+    eastern=now().astimezone(ET)
+    step=N["vigencia_min"]
+    start=eastern.replace(minute=eastern.minute//step*step,second=0,microsecond=0)
+    for i in range(N["intentos_pdf"]):
+        t=start-timedelta(minutes=i*step)
+        url=t.strftime("https://official.nba.com/referee/injury/Injury-Report_%Y-%m-%d_%I_%M%p.pdf")
+        try:
+            return f.get("PDF NBA "+t.strftime("%H:%M ET"),url,lambda p:pdf(p,today))
+        except Exception as e:
+            if "HTTP 403" in str(e) or "HTTP 429" in str(e):
+                break
+    return {}
+
+def manual(today):
+    folder=Path("privado")
+    folder.mkdir(exist_ok=True)
+    path=folder/"correcciones.csv"
+    if not path.exists():
+        path.write_text("fecha,partido,tipo,jugador,valor,momio\n",encoding="utf8")
+    out=defaultdict(list)
+    with path.open(encoding="utf-8-sig") as file:
+        for row in csv.DictReader(file):
+            if row["fecha"]==str(today) and row["tipo"] in ("lesion","linea"):
+                out[row["partido"]].append(row)
+    return out
+
+def snapshot(f,today):
+    c=f.con
+    def store(name,obj,stamp=None):
+        with c:
+            c.execute("insert or ignore into cortes values(?,?,?,?)",(str(today),name,stamp or now().isoformat(),json.dumps(obj,ensure_ascii=False)))
+    def previous(name):
+        r=c.execute("select contenido from cortes where fecha=? and fuente=? order by utc desc limit 1",(str(today),name)).fetchone()
+        return json.loads(r[0]) if r else None
+    def read(label,url,parse,ttl=None):
+        try:
+            return f.get(label,url,parse,ttl)
+        except Exception:
+            return None
+    cal=read("Calendario NBA","https://cdn.nba.com/static/json/staticData/scheduleLeagueV2_1.json",lambda p:schedule(p,today))
+    if cal:
+        with c:
+            c.executemany("replace into agenda values(?,?,?,?,?,?,?)",cal)
+    if cal:
+        with c:
+            keep={r[0] for r in cal if r[1]==str(today)}
+            for (gid,) in c.execute("select id from agenda where fecha=?",(str(today),)).fetchall():
+                if gid not in keep:
+                    c.execute("delete from agenda where id=?",(gid,))
+    rows=c.execute("select * from agenda where fecha=? order by utc",(str(today),)).fetchall()
+    if not cal and rows:
+        f.estado["Archivo NBA"]="Vencido · última agenda guardada"
+    e=read("ESPN",ESPN+"scoreboard?dates="+today.strftime("%Y%m%d"),lambda p:espn(p,today))
+    if e is not None:
+        store("ESPN",{a+"@"+h:x for (a,h),x in e.items()},f.last["ESPN"])
+    e=e or {}
+    ids={k:v for game in e.values() for k,v in game["equipos"].items()}
+    keys={(r[4],r[5]):r for r in rows}
+    for (a,h),event in e.items():
+        keys.setdefault((a,h),(None,str(today),event["estado"],event["utc"],a,h,""))
+    official=injuries(f,today) if keys else {}
+    if official:
+        store("PDF",official)
+    inj=read("Lesiones ESPN",ESPN+"injuries",lambda p:json.loads(p.read_bytes())["injuries"]) if keys else None
+    if inj:
+        store("Lesiones ESPN",inj,f.last["Lesiones ESPN"])
+    try:
+        corrections=manual(today)
+        store("Manual",corrections)
+    except Exception:
+        corrections={}
+        f.estado["Captura local"]="Formato CSV incorrecto"
+    squads={}
+    for t,id_ in ids.items():
+        roster=read("Plantilla "+t,ESPN+"teams/"+id_+"/roster",lambda p:json.loads(p.read_bytes())["athletes"],N["plantilla_min"])
+        if roster:
+            squads[t]=len(roster)
+            store("Plantilla "+t,roster,f.last["Plantilla "+t])
+    local_view={}
+    games=[]
+    for (a,h),(gid,d,state,utc,_,_,venue) in sorted(keys.items(),key=lambda v:v[1][3]):
+        label=a+"@"+h
+        event=e.get((a,h),{})
+        entries=official.get(label,[])
+        teams={r[0] for r in entries}
+        pending=any(x[2]=="Pendiente" for x in entries)
+        report="PDF recibido" if len(teams)==2 and not pending else "Reporte oficial incompleto"
+        if report!="PDF recibido" and isinstance(inj,list):
+            alt=[v for v in inj if isinstance(v,dict) and (str(v.get("id")) in [ids.get(a),ids.get(h)] or code(v.get("abbreviation")) in (a,h))]
+            if alt:
+                report+=" · ESPN disponible"
+                store("Respaldo "+label,alt)
+        context=[]
+        for team in (a,h):
+            old=c.execute("select fecha,local,sede from agenda where (local=? or visita=?) and fecha<? and estado=3 order by fecha desc limit 1",(team,team,d)).fetchone()
+            rest=dist=None
+            if old:
+                rest=(today-datetime.fromisoformat(old[0]).date()).days-1
+                dist=km(old[1],h) if venue and old[2] else None
+            context.append(dict(equipo=team,descanso=rest,km=dist,plantilla=squads.get(team)))
+        # El consolidado de capturas solo se persiste en el equipo.
+        local_view[label]={"lesiones":list(entries),"linea":event.get("linea",{}),"manual":[]}
+        for corr in corrections.get(label,[]):
+            if corr["tipo"]=="lesion":
+                local_view[label]["lesiones"]=[x for x in local_view[label]["lesiones"] if x[1]!=corr["jugador"]]
+                local_view[label]["lesiones"].append(["Manual",corr["jugador"],corr["valor"],""])
+            elif corr["tipo"]=="linea":
+                local_view[label]["linea"]={"valor":corr["valor"],"momio":corr["momio"],"jugador":corr["jugador"],"fuente":"Manual"}
+            local_view[label]["manual"].append(corr)
+        local=c.execute("select pv,pl from partidos where id=?",(gid,)).fetchone()
+        games.append(dict(partido=label,utc=utc,estado=event.get("estado",state),fuente="NBA" if gid else "ESPN",
+            marcador=local or event.get("marcador"),acta=bool(local),reporte=report,
+            lesiones=sum(bool(x[1]) for x in entries),contexto=context,linea=event.get("linea",{})))
+    if local_view:
+        store("Consolidado privado",local_view)
+    if keys:
+        f.estado["Líneas ESPN"] = str(sum(bool(g["linea"]) for g in games))+" de "+str(len(keys))+" partidos con línea de DraftKings"
+        f.estado["Plantillas ESPN"]=str(len(squads))+" de "+str(len({t for k in keys for t in k}))+" equipos"
+    stale=not cal and "ESPN" not in f.last or any(f.estado.get(k,"").startswith("Vencida") for k in ("Calendario NBA","ESPN"))
+    if not cal and "ESPN" not in f.last:
+        saved=previous("Jornada")
+        if saved:
+            games=saved
+        stale=True
+    if not games and not cal and not e:
+        stale=True
+    if not stale:
+        store("Jornada",games)
+    for g in games:
+        g["linea_vencida"]=bool(g["linea"]) and (f.estado.get("ESPN","").startswith("Vencida") or "ESPN" not in f.last)
+    return dict(fecha=str(today),partidos=games,vencido=stale,lecturas=dict(f.last))

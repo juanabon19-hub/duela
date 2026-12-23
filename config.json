@@ -1,4 +1,34 @@
 {
-  "minutos": 15, "confirmaciones": 3, "espera_pages_s": 600,
-  "consulta_s": 15, "timeout_s": 20, "refresco_s": 60
+  "minutos": 15,
+  "confirmaciones": 3,
+  "espera_pages_s": 600,
+  "consulta_s": 15,
+  "timeout_s": 20,
+  "refresco_s": 60,
+  "nba": {
+    "temporadas": 3,
+    "pausa_s": 2,
+    "timeout_s": 12,
+    "reintentos": 1,
+    "sin_reintento": [
+      403,
+      404,
+      429
+    ],
+    "vigencia_min": 15,
+    "plantilla_min": 720,
+    "archivo_dias": 365,
+    "intentos_pdf": 4,
+    "lote": 30,
+    "presupuesto_s": 175,
+    "fallos_seguidos": 3,
+    "regular": 1230,
+    "equipos": 30,
+    "partidos_equipo": 82,
+    "tolerancia_s": 10,
+    "lectura_bytes": 32768,
+    "max_pagina_bytes": 131072,
+    "km_radio": 6371,
+    "primer_mes": 10
+  }
 }
