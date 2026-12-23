@@ -82,10 +82,7 @@
   ],
   "vencido": false,
   "lecturas": {
-    "Fixture Download 2026\u201327": "2026-12-23T01:57:51.072843+00:00",
-    "Fixture Download 2025\u201326": "2026-12-23T01:58:19.157085+00:00",
-    "Fixture Download 2024\u201325": "2026-12-23T01:58:23.783975+00:00",
-    "Fixture Download 2023\u201324": "2026-12-23T01:58:27.955225+00:00"
+    "Fixture Download 2026\u201327": "2026-12-23T01:57:51.072843+00:00"
   },
   "tablas": {
     "agenda": 0,
@@ -94,8 +91,8 @@
     "cajas": 0,
     "minutos": 0,
     "detalle": 0,
-    "cortes": 4,
-    "errores": 2,
+    "cortes": 7,
+    "errores": 3,
     "jugadas": 0,
     "plantillas": 0
   },
@@ -134,6 +131,10 @@
   "meta": 1230,
   "incidencias": [
     [
+      "0052500121",
+      "Actas NBA \u00b7 HTTP 403"
+    ],
+    [
       "0052500111",
       "Actas NBA \u00b7 HTTP 403"
     ],
@@ -150,24 +151,21 @@
   "fuentes": {
     "Calendario NBA": "Error \u00b7 HTTP 403",
     "ESPN": "Error \u00b7 HTTP 403",
-    "Fixture Download 2026\u201327": "Actualizada",
+    "Fixture Download 2026\u201327": "Cach\u00e9 vigente",
+    "PDF NBA 21:00 ET": "Error \u00b7 Sin filas verificables para hoy",
     "PDF NBA 20:45 ET": "Error \u00b7 Sin filas verificables para hoy",
     "PDF NBA 20:30 ET": "Error \u00b7 Sin filas verificables para hoy",
     "PDF NBA 20:15 ET": "Error \u00b7 Sin filas verificables para hoy",
-    "PDF NBA 20:00 ET": "Error \u00b7 Sin filas verificables para hoy",
     "Lesiones ESPN": "Error \u00b7 HTTP 403",
     "L\u00edneas ESPN": "0 de 3 partidos con l\u00ednea de DraftKings",
     "Plantillas ESPN": "0 de 6 equipos",
     "Calendario de respaldo": "Solo horarios y marcadores disponibles \u00b7 sin actas",
     "Actas NBA": "Error \u00b7 HTTP 403",
-    "Fixture Download 2025\u201326": "Actualizada",
-    "Fixture Download 2024\u201325": "Actualizada",
-    "Fixture Download 2023\u201324": "Actualizada",
     "Historial": "Parcial \u00b7 consultar incidencias de actas"
   },
   "fase": 1,
-  "utc": "2026-12-23T01:58:32.027561+00:00",
-  "id": "8ed2daf0ea914732b5c2cb3103a2d433",
+  "utc": "2026-12-23T02:01:46.161627+00:00",
+  "id": "b7598000e252491bb9274062d073dd95",
   "minutos": 15,
   "refresco": 60
 }
