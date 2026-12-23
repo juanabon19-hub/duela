@@ -59,14 +59,22 @@ def sample():
 def verify(expected, wait=True):
     if not expected.get("id"):
         raise ValueError("Aún no hay corte para verificar")
+    # JSON representa tanto tuplas como listas con el mismo tipo de arreglo.
+    expected = json.loads(json.dumps(expected, allow_nan=False))
+    html = Path("docs/index.html").read_text(encoding="utf8")
+    previous_error = None
     until = time.monotonic() + (C["espera_pages_s"] if wait else 0)
     while True:
         try:
             suffix = "?v="+uuid.uuid4().hex
             page = fetch(SITE+suffix)
             data = json.loads(fetch(SITE+"datos.json"+suffix))
-            if page.replace("\r\n","\n") != Path("docs/index.html").read_text(encoding="utf8") or data != expected:
-                raise ValueError("Pages aún no muestra la versión enviada")
+            if page.replace("\r\n","\n") != html:
+                raise ValueError("El HTML publicado aún difiere de la versión local")
+            if not isinstance(data,dict) or data.get("id")!=expected["id"]:
+                raise ValueError("El identificador del corte publicado es distinto")
+            if data != expected:
+                raise ValueError("Mismo identificador pero contenido JSON distinto")
             if GOOD.exists() and read(GOOD)["utc"] > data["utc"]:
                 raise ValueError("Hora anterior al último corte confirmado")
             write(GOOD, data)
@@ -75,7 +83,9 @@ def verify(expected, wait=True):
         except (OSError, ValueError) as exc:
             if time.monotonic() >= until:
                 raise
-            print("Verificando...", exc, flush=True)
+            if str(exc) != previous_error:
+                print("Verificando...", exc, "· se reintentará durante el plazo configurado", flush=True)
+                previous_error = str(exc)
             time.sleep(C["consulta_s"])
 
 def check():

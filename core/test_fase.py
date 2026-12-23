@@ -46,3 +46,29 @@ class Prueba(unittest.TestCase):
 
     def test_privacidad(self):
         self.assertFalse(set(p.read(p.GOOD)) - {"utc","id","minutos","refresco"})
+
+    def test_sdv_json(self):
+        import sqlite3
+        from datetime import date
+        from sports.nba.sdv import setup,report
+        c=sqlite3.connect(":memory:")
+        self.addCleanup(c.close)
+        setup(c)
+        c.execute("insert into sdv_fuentes values(2027,'plantillas',null,'test','HTTP 403',0)")
+        d=dict(self.b,partidos=[])
+        report(c,date(2026,12,22),d)
+        self.assertEqual(d,json.loads(json.dumps(d)))
+        d["prueba"]=(1,None,"ok")
+        with patch.object(p,"fetch",side_effect=["prueba",json.dumps(d)]):
+            p.verify(d,False)
+        self.assertEqual(p.read(p.GOOD),json.loads(json.dumps(d)))
+
+    def test_dato_alterado(self):
+        with patch.object(p,"fetch",side_effect=["prueba",json.dumps(dict(self.b,extra=2))]):
+            self.assertRaisesRegex(ValueError,"contenido JSON",p.verify,self.b,False)
+        self.assertEqual(p.read(p.GOOD),self.a)
+
+    def test_html_anterior(self):
+        with patch.object(p,"fetch",side_effect=["viejo",json.dumps(self.b)]):
+            self.assertRaisesRegex(ValueError,"HTML",p.verify,self.b,False)
+        self.assertEqual(p.read(p.GOOD),self.a)

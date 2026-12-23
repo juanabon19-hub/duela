@@ -19,3 +19,5 @@ Fase 1 · Calendarios y actas con HTTP 403, NBA Stats sin respuesta. Respaldo de
 PDF del 22/12/26 20:45 ET comprobado en 10 páginas. 41 registros del 22 y 110 del 23, con 6 equipos pendientes el 23. Falta validar la ejecución en Windows y recuperar actas y jugadas.
 
 Archivo SDV · 31 pruebas locales superadas. La PC debe confirmar disponibilidad de CSV, temporadas, minutos y jugadas. Pendientes actas directas bloqueadas, posesiones SDV y cuotas ESPN. Fase 1 abierta.
+
+Verificación Pages · Corregida comparación de tuplas con arreglos JSON. 34 pruebas locales aprobadas. Pendiente confirmación pública en Windows.

@@ -234,7 +234,7 @@ def report(c,today,data):
                 team_row["archivo"]=True
     data["sdv"]=[]
     for y in range(current,current-N["temporadas"]-1,-1):
-        rows={t:(n,stamp,err) for t,n,stamp,err in c.execute("select t,n,exito,fallo from sdv_fuentes where y=?",(y,))}
+        rows={t:[n,stamp,err] for t,n,stamp,err in c.execute("select t,n,exito,fallo from sdv_fuentes where y=?",(y,))}
         count=lambda sql:c.execute(sql,(y,)).fetchone()[0]
         data["sdv"].append(dict(fin=y,cajas=count("select count(*) from sdv_validos where y=?"),
             rotaciones=count("select count(distinct g) from sdv_minutos where y=?"),
