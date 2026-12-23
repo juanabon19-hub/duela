@@ -126,7 +126,7 @@
   "vencido": false,
   "lecturas": {
     "Fixture Download 2026\u201327": "2026-12-23T03:31:25.598636+00:00",
-    "PDF NBA 22:30 ET": "2026-12-23T03:31:29.167744+00:00"
+    "PDF NBA 22:45 ET": "2026-12-23T03:46:24.191643+00:00"
   },
   "sdv": [
     {
@@ -250,7 +250,7 @@
     "cajas": 0,
     "minutos": 0,
     "detalle": 0,
-    "cortes": 44,
+    "cortes": 48,
     "errores": 5,
     "jugadas": 0,
     "plantillas": 0
@@ -318,8 +318,8 @@
   "fuentes": {
     "Calendario NBA": "Error \u00b7 HTTP 403",
     "ESPN": "Error \u00b7 HTTP 403",
-    "Fixture Download 2026\u201327": "Actualizada",
-    "PDF NBA 22:30 ET": "Actualizada",
+    "Fixture Download 2026\u201327": "Cach\u00e9 vigente",
+    "PDF NBA 22:45 ET": "Actualizada",
     "Lesiones ESPN": "Error \u00b7 HTTP 403",
     "L\u00edneas ESPN": "0 con l\u00ednea \u00b7 0 sin l\u00ednea verificable \u00b7 0 sin confirmar \u00b7 3 fuera de prepartido",
     "Plantillas ESPN": "0 de 6 confirmadas \u00b7 consulta pausada por rechazo HTTP",
@@ -329,8 +329,8 @@
     "Historial": "Parcial \u00b7 consultar incidencias de actas"
   },
   "fase": 1,
-  "utc": "2026-12-23T03:31:35.092566+00:00",
-  "id": "3842829520f34f11890fddc0e79c195e",
+  "utc": "2026-12-23T03:46:29.507746+00:00",
+  "id": "c167d508ecf243d8b2c00a5c3dd86618",
   "minutos": 15,
   "refresco": 60
 }
