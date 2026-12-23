@@ -117,23 +117,27 @@
   "vencido": false,
   "lecturas": {
     "Fixture Download 2026\u201327": "2026-12-23T02:38:45.180966+00:00",
-    "PDF NBA 21:30 ET": "2026-12-23T02:38:49.270399+00:00",
-    "SDV \u00b7 equipos 2026": "2026-12-23T02:38:56.809805+00:00",
-    "SDV \u00b7 jugadores 2026": "2026-12-23T02:39:02.369714+00:00",
-    "SDV \u00b7 equipos 2025": "2026-12-23T02:39:11.504898+00:00",
-    "SDV \u00b7 jugadores 2025": "2026-12-23T02:39:17.040706+00:00"
+    "PDF NBA 21:45 ET": "2026-12-23T02:46:26.969386+00:00",
+    "SDV \u00b7 equipos 2024": "2026-12-23T02:46:33.757494+00:00",
+    "SDV \u00b7 jugadores 2024": "2026-12-23T02:46:37.161420+00:00",
+    "SDV \u00b7 acciones 2027": "2026-12-23T02:46:44.084425+00:00"
   },
   "sdv": [
     {
       "fin": 2027,
       "cajas": 432,
-      "rotaciones": 0,
-      "periodos": 0,
+      "rotaciones": 334,
+      "periodos": 431,
       "equipos": 435,
       "jugadores": 9577,
-      "acciones": 0,
+      "acciones": 214871,
       "plantillas": 530,
       "archivos": {
+        "acciones": [
+          214871,
+          "2026-12-23T02:47:20.330669+00:00",
+          ""
+        ],
         "equipos": [
           870,
           "2026-12-23T02:27:22.267559+00:00",
@@ -197,14 +201,25 @@
     },
     {
       "fin": 2024,
-      "cajas": 0,
+      "cajas": 1319,
       "rotaciones": 0,
       "periodos": 0,
-      "equipos": 0,
-      "jugadores": 0,
+      "equipos": 1319,
+      "jugadores": 28366,
       "acciones": 0,
       "plantillas": 0,
-      "archivos": {}
+      "archivos": {
+        "equipos": [
+          2638,
+          "2026-12-23T02:46:37.154867+00:00",
+          ""
+        ],
+        "jugadores": [
+          28366,
+          "2026-12-23T02:46:43.942016+00:00",
+          ""
+        ]
+      }
     }
   ],
   "tablas": {
@@ -214,7 +229,7 @@
     "cajas": 0,
     "minutos": 0,
     "detalle": 0,
-    "cortes": 22,
+    "cortes": 26,
     "errores": 5,
     "jugadas": 0,
     "plantillas": 0
@@ -282,22 +297,21 @@
   "fuentes": {
     "Calendario NBA": "Error \u00b7 HTTP 403",
     "ESPN": "Error \u00b7 HTTP 403",
-    "Fixture Download 2026\u201327": "Actualizada",
-    "PDF NBA 21:30 ET": "Actualizada",
+    "Fixture Download 2026\u201327": "Cach\u00e9 vigente",
+    "PDF NBA 21:45 ET": "Actualizada",
     "Lesiones ESPN": "Error \u00b7 HTTP 403",
     "L\u00edneas ESPN": "0 de 3 partidos con l\u00ednea de DraftKings",
     "Plantillas ESPN": "0 de 6 equipos",
     "Calendario de respaldo": "Solo horarios y marcadores disponibles \u00b7 sin actas",
     "Actas NBA": "Pausa tras rechazo HTTP \u00b7 se conserva la \u00faltima copia",
-    "SDV \u00b7 equipos 2026": "2644 filas",
-    "SDV \u00b7 jugadores 2026": "28716 filas",
-    "SDV \u00b7 equipos 2025": "2642 filas",
-    "SDV \u00b7 jugadores 2025": "28348 filas",
+    "SDV \u00b7 equipos 2024": "2638 filas",
+    "SDV \u00b7 jugadores 2024": "28366 filas",
+    "SDV \u00b7 acciones 2027": "214871 filas",
     "Historial": "Parcial \u00b7 consultar incidencias de actas"
   },
   "fase": 1,
-  "utc": "2026-12-23T02:39:22.770778+00:00",
-  "id": "10bdef06f0d644389daee505b9341175",
+  "utc": "2026-12-23T02:47:20.974370+00:00",
+  "id": "321bd38ab05b486aa421d201504f8085",
   "minutos": 15,
   "refresco": 60
 }
