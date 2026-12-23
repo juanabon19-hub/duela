@@ -1,6 +1,62 @@
 {
-  "utc": "2026-12-23T01:47:17.425044+00:00",
-  "id": "ab28861836b74b48801114e441d9808a",
+  "fecha": "2026-12-22",
+  "partidos": [],
+  "vencido": true,
+  "lecturas": {},
+  "tablas": {
+    "agenda": 0,
+    "partidos": 0,
+    "periodos": 0,
+    "cajas": 0,
+    "minutos": 0,
+    "detalle": 0,
+    "cortes": 1,
+    "errores": 0,
+    "jugadas": 0,
+    "plantillas": 0
+  },
+  "temporadas": [
+    {
+      "anio": 2025,
+      "regular": 0,
+      "total": 0,
+      "jugadas": 0,
+      "minutos": 0,
+      "posesiones": 0,
+      "series": 0,
+      "completa": false
+    },
+    {
+      "anio": 2024,
+      "regular": 0,
+      "total": 0,
+      "jugadas": 0,
+      "minutos": 0,
+      "posesiones": 0,
+      "series": 0,
+      "completa": false
+    },
+    {
+      "anio": 2023,
+      "regular": 0,
+      "total": 0,
+      "jugadas": 0,
+      "minutos": 0,
+      "posesiones": 0,
+      "series": 0,
+      "completa": false
+    }
+  ],
+  "meta": 1230,
+  "incidencias": [],
+  "fuentes": {
+    "Calendario NBA": "Error \u00b7 HTTP 403",
+    "ESPN": "Error \u00b7 HTTP 403",
+    "Historial": "Inicio tras confirmar la primera publicaci\u00f3n"
+  },
+  "fase": 1,
+  "utc": "2026-12-23T01:48:44.193423+00:00",
+  "id": "87d9a93121034b3e84bc4914c8f8a13d",
   "minutos": 15,
   "refresco": 60
 }
