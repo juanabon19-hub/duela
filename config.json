@@ -31,6 +31,9 @@
     "km_radio": 6371,
     "primer_mes": 10,
     "pdf_espacio_pt": 0.5,
-    "pdf_margen_pt": 4
+    "pdf_margen_pt": 4,
+    "sdv_espera_min": 720,
+    "sdv_grupos": 2,
+    "sdv_redondeo_s": 30
   }
 }

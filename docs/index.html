@@ -17,7 +17,13 @@ footer{padding-top:16px}nav{justify-content:start}a{text-decoration:none}a:hover
 <header><b>◉ DUELA NBA</b><nav><a href="#jornada">Jornada</a><a href="#datos">Cobertura</a><button id="refresh">Verificar</button></nav></header>
 <h1 id="jornada">Jornada NBA</h1><p id="stamp"></p><p class="warn" id="alerta" role="status">Consultando el último corte…</p>
 <div id="games"></div>
-<h2 id="datos">Cobertura histórica</h2><section><div class="scroll"><table><thead><tr><th>Temporada</th><th>Regular</th><th>Marcadores alternos</th><th>Actas</th><th>Con jugadas</th><th>Minutos por cuarto</th><th>Posesiones est.</th><th>Series cerradas</th><th>Estado</th></tr></thead><tbody id="years"></tbody></table></div>
+<h2 id="datos">Cobertura histórica</h2>
+<section><b>Archivo de ESPN vía SportsDataverse</b>
+<p>Los partidos validados tienen dos marcadores y la suma de puntos de sus jugadores coincide en ambos equipos. Los cuartos se calculan con el marcador al cierre de cada periodo.</p>
+<div class="scroll"><table><thead><tr><th>Temporada</th><th>Partidos leídos</th><th>Validados</th><th>Con cuartos</th><th>Rotación comprobada</th><th>Filas de jugadores</th><th>Jugadas</th></tr></thead><tbody id="sdv"></tbody></table></div>
+<details><summary>Archivos, fechas de carga y errores</summary><div id="files"></div></details>
+<p>Una plantilla de archivo es una captura de la temporada. No confirma quién jugará hoy. Las dos fuentes pueden cubrir los mismos partidos, por eso sus cifras se muestran por separado.</p></section>
+<h2>Actas directas de NBA</h2><section><div class="scroll"><table><thead><tr><th>Temporada</th><th>Regular</th><th>Marcadores alternos</th><th>Actas</th><th>Con jugadas</th><th>Minutos por cuarto</th><th>Posesiones est.</th><th>Series cerradas</th><th>Estado</th></tr></thead><tbody id="years"></tbody></table></div>
 <p>Los marcadores alternos de Fixture Download son referencias independientes. No cuentan como actas verificadas. La columna Actas incluye temporada regular, final de Copa, play-in y playoffs. Las demás columnas cuentan partidos con el detalle indicado. Las posesiones se estiman por cambios de control.</p>
 <div id="counts"></div></section>
 <h2>Estado de las fuentes</h2><section id="sources"></section>
@@ -30,7 +36,7 @@ function add(parent,tag,value,cls=''){const e=document.createElement(tag);e.text
 const fmt=(utc,day=false)=>new Date(utc).toLocaleString('es-MX',{timeZone:'America/Mexico_City',hour:'2-digit',minute:'2-digit',hourCycle:'h23',...(day?{day:'2-digit',month:'2-digit',second:'2-digit'}:{})})
 let d,timer
 function render(x,offline=false){
- for(const id of ['games','years','counts','sources','errors'])el(id).replaceChildren()
+ for(const id of ['games','sdv','files','years','counts','sources','errors'])el(id).replaceChildren()
  const age=Math.floor((Date.now()-Date.parse(x.utc))/60000)
  el('jornada').textContent='Jornada · '+x.fecha.split('-').reverse().join('/')
  el('stamp').textContent=(x.vencido&&!x.partidos.length?'Calendario sin confirmar':x.partidos.length+' partidos')+' · Publicación '+fmt(x.utc,true)+' CDMX · hace '+age+' min'
@@ -51,8 +57,14 @@ function render(x,offline=false){
  }
  }
  add(card,'p',(g.linea_vencida?'Línea vencida · ':'')+'DraftKings vía ESPN · '+([g.linea.details,g.linea.overUnder!=null?'Total '+g.linea.overUnder:null].filter(Boolean).join(' · ')||'Sin línea confirmada'))
- for(const t of g.contexto)add(card,'small',t.equipo+' · Descanso '+(t.descanso??'—')+' d · '+(t.km??'—')+' km · Plantilla '+(t.plantilla??'—'))
+ for(const t of g.contexto)add(card,'small',t.equipo+' · Descanso '+(t.descanso??'—')+' d · '+(t.km??'—')+' km · Plantilla '+(t.plantilla??'—')+(t.archivo?' (archivo SDV)':''))
  }
+ for(const s of x.sdv||[]){
+ const row=add(el("sdv"),"tr",""), label=(s.fin-1)+"–"+String(s.fin).slice(-2)
+ for(const n of [label,s.equipos,s.cajas,s.periodos,s.rotaciones,s.jugadores,s.acciones])add(row,'td',n.toLocaleString('es-MX'))
+ for(const [k,[n,t,msg]] of Object.entries(s.archivos))add(el('files'),'p',label+' · '+k+' · '+n.toLocaleString('es-MX')+' filas · '+(t?fmt(t,true)+' CDMX':'Sin carga')+(msg?' · '+msg:''),msg?'warn':'')
+ }
+ if(!x.sdv?.some(s=>s.acciones))add(el('files'),'p','Jugadas pendientes. La descarga se hace por etapas.')
  for(const y of x.temporadas){
  const row=add(el('years'),'tr','')
  for(const v of [y.anio+'–'+String(y.anio+1).slice(2),y.regular+'/'+x.meta,x.alternos?.[y.anio]??'—',y.total,y.jugadas,y.minutos,y.posesiones,y.series+'/15',y.completa?'Verificada':'Pendiente'])add(row,'td',v,v==='Pendiente'?'warn':'')

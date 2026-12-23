@@ -168,6 +168,11 @@ def _history(f,today,full=False):
     c=f.con
     y=season(today)
     years=range(y-1,y-1-N["temporadas"],-1)
+    blocked=c.execute("select utc from errores where motivo like '%HTTP 403%' or motivo like '%HTTP 429%' order by utc desc limit 1").fetchone()
+    if blocked and (now()-iso(blocked[0])).total_seconds()<N["plantilla_min"]*60:
+        f.estado["Actas NBA"]="Pausa tras rechazo HTTP · se conserva la última copia"
+        print(f.estado["Actas NBA"],flush=True)
+        return
     if full:
         for yr in years:
             for kind in ("Regular Season","Playoffs"):

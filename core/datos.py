@@ -96,6 +96,9 @@ class Fuente:
                 req=Request(url,headers={"User-Agent":"Duela/1.0 (estadisticas NBA)","Accept":"*/*"})
                 with urlopen(req,timeout=N["timeout_s"]) as r,path.open("wb") as out:
                     shutil.copyfileobj(r,out)
+                    expected=getattr(r,"headers",{}).get("Content-Length")
+                    if expected and out.tell()!=int(expected):
+                        raise ValueError("Descarga truncada")
                 val=parse(path)
                 dest=path.with_name(k+".dat")
                 path.replace(dest)

@@ -41,6 +41,13 @@ def build():
             history(f,today)
         else:
             f.estado["Historial"]="Inicio tras confirmar la primera publicación"
+        from sports.nba.sdv import pull,report
+        try:
+            pull(f,today)
+            report(c,today,data)
+        except Exception as exc:
+            f.estado["Archivo SDV"]="Error · "+type(exc).__name__
+            print("Error SDV",exc,flush=True)
         data.update(coverage(c,today))
         if data["tablas"]["errores"] or not data["tablas"]["partidos"]:
             from sports.nba.respaldo import past
