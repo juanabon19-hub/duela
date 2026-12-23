@@ -1,8 +1,92 @@
 {
   "fecha": "2026-12-22",
-  "partidos": [],
-  "vencido": true,
-  "lecturas": {},
+  "partidos": [
+    {
+      "partido": "TOR@WAS",
+      "utc": "2026-12-23T00:00:00+00:00",
+      "estado": 0,
+      "fuente": "Fixture Download",
+      "marcador": null,
+      "acta": false,
+      "reporte": "Reporte oficial incompleto",
+      "lesiones": 0,
+      "contexto": [
+        {
+          "equipo": "TOR",
+          "descanso": null,
+          "km": null,
+          "plantilla": null
+        },
+        {
+          "equipo": "WAS",
+          "descanso": null,
+          "km": null,
+          "plantilla": null
+        }
+      ],
+      "linea": {},
+      "linea_vencida": false
+    },
+    {
+      "partido": "DET@OKC",
+      "utc": "2026-12-23T01:00:00+00:00",
+      "estado": 0,
+      "fuente": "Fixture Download",
+      "marcador": null,
+      "acta": false,
+      "reporte": "Reporte oficial incompleto",
+      "lesiones": 0,
+      "contexto": [
+        {
+          "equipo": "DET",
+          "descanso": null,
+          "km": null,
+          "plantilla": null
+        },
+        {
+          "equipo": "OKC",
+          "descanso": null,
+          "km": null,
+          "plantilla": null
+        }
+      ],
+      "linea": {},
+      "linea_vencida": false
+    },
+    {
+      "partido": "DAL@GSW",
+      "utc": "2026-12-23T03:30:00+00:00",
+      "estado": 1,
+      "fuente": "Fixture Download",
+      "marcador": null,
+      "acta": false,
+      "reporte": "Reporte oficial incompleto",
+      "lesiones": 0,
+      "contexto": [
+        {
+          "equipo": "DAL",
+          "descanso": null,
+          "km": null,
+          "plantilla": null
+        },
+        {
+          "equipo": "GSW",
+          "descanso": null,
+          "km": null,
+          "plantilla": null
+        }
+      ],
+      "linea": {},
+      "linea_vencida": false
+    }
+  ],
+  "vencido": false,
+  "lecturas": {
+    "Fixture Download 2026\u201327": "2026-12-23T01:57:51.072843+00:00",
+    "Fixture Download 2025\u201326": "2026-12-23T01:58:19.157085+00:00",
+    "Fixture Download 2024\u201325": "2026-12-23T01:58:23.783975+00:00",
+    "Fixture Download 2023\u201324": "2026-12-23T01:58:27.955225+00:00"
+  },
   "tablas": {
     "agenda": 0,
     "partidos": 0,
@@ -10,8 +94,8 @@
     "cajas": 0,
     "minutos": 0,
     "detalle": 0,
-    "cortes": 1,
-    "errores": 0,
+    "cortes": 4,
+    "errores": 2,
     "jugadas": 0,
     "plantillas": 0
   },
@@ -48,15 +132,42 @@
     }
   ],
   "meta": 1230,
-  "incidencias": [],
+  "incidencias": [
+    [
+      "0052500111",
+      "Actas NBA \u00b7 HTTP 403"
+    ],
+    [
+      "0052500101",
+      "Actas NBA \u00b7 HTTP 403"
+    ]
+  ],
+  "alternos": {
+    "2025": 1231,
+    "2024": 1231,
+    "2023": 1231
+  },
   "fuentes": {
     "Calendario NBA": "Error \u00b7 HTTP 403",
     "ESPN": "Error \u00b7 HTTP 403",
-    "Historial": "Inicio tras confirmar la primera publicaci\u00f3n"
+    "Fixture Download 2026\u201327": "Actualizada",
+    "PDF NBA 20:45 ET": "Error \u00b7 Sin filas verificables para hoy",
+    "PDF NBA 20:30 ET": "Error \u00b7 Sin filas verificables para hoy",
+    "PDF NBA 20:15 ET": "Error \u00b7 Sin filas verificables para hoy",
+    "PDF NBA 20:00 ET": "Error \u00b7 Sin filas verificables para hoy",
+    "Lesiones ESPN": "Error \u00b7 HTTP 403",
+    "L\u00edneas ESPN": "0 de 3 partidos con l\u00ednea de DraftKings",
+    "Plantillas ESPN": "0 de 6 equipos",
+    "Calendario de respaldo": "Solo horarios y marcadores disponibles \u00b7 sin actas",
+    "Actas NBA": "Error \u00b7 HTTP 403",
+    "Fixture Download 2025\u201326": "Actualizada",
+    "Fixture Download 2024\u201325": "Actualizada",
+    "Fixture Download 2023\u201324": "Actualizada",
+    "Historial": "Parcial \u00b7 consultar incidencias de actas"
   },
   "fase": 1,
-  "utc": "2026-12-23T01:48:44.193423+00:00",
-  "id": "87d9a93121034b3e84bc4914c8f8a13d",
+  "utc": "2026-12-23T01:58:32.027561+00:00",
+  "id": "8ed2daf0ea914732b5c2cb3103a2d433",
   "minutos": 15,
   "refresco": 60
 }
