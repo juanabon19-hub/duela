@@ -56,44 +56,62 @@ def espn(path,today):
 
 def pdf(path,today):
     import pdfplumber
+    from bisect import bisect_right
     data=defaultdict(list)
-    day=match=team=None
+    day=match=team=cols=last=None
     with pdfplumber.open(path) as doc:
-        cols=None
         for page in doc.pages:
+            words=page.extract_words(x_tolerance=N["pdf_espacio_pt"])
             lines=defaultdict(list)
-            for w in page.extract_words():
-                lines[round(w["top"]/3)].append(w)
-            for words in sorted(lines.values(),key=lambda ws:ws[0]["top"]):
-                ws=sorted(words,key=lambda w:w["x0"])
+            for w in words:
+                lines[round(w["top"])].append(w)
+            skip=set()
+            for y,ws in lines.items():
                 heads={w["text"]:w["x0"] for w in ws}
-                if {"Team","Player","Matchup"}<=heads.keys() and ("Current" in heads or "Status" in heads):
-                    cols=[heads["Matchup"],heads["Team"],heads["Player"],heads.get("Current",heads.get("Status")),heads.get("Reason",page.width)]
-                    continue
-                if not cols:
-                    continue
+                if {"Team","Matchup"}<=heads.keys():
+                    player=next((heads[k] for k in ("Player","PlayerName") if k in heads),None)
+                    status=next((heads[k] for k in ("Current","CurrentStatus","Status") if k in heads),None)
+                    if player and status:
+                        cols=[heads["Matchup"],heads["Team"],player,status,heads.get("Reason",page.width)]
+                        skip.add(y)
+                compact="".join(w["text"] for w in sorted(ws,key=lambda w:w["x0"])).lower()
+                if compact.startswith("injuryreport:") or re.fullmatch(r"page\d+of\d+",compact):
+                    skip.add(y)
+            if not cols:
+                continue
+            edges=sorted({round(e["top"],1) for e in getattr(page,"horizontal_edges",[]) if e["x0"]<cols[2]<e["x1"]})
+            rows=defaultdict(list)
+            for y,ws in lines.items():
+                if y not in skip:
+                    rows[bisect_right(edges,y) if edges else y].extend(ws)
+            for key in sorted(rows):
                 fields=[""]*6
-                for w in ws:
-                    i=sum(w["x0"]>=x-4 for x in cols)
+                for w in sorted(rows[key],key=lambda x:(round(x["top"]),x["x0"])):
+                    i=sum(w["x0"]>=x-N["pdf_margen_pt"] for x in cols)
                     fields[i]+=" "+w["text"]
                 when,m,t,p,s,r=[x.strip() for x in fields]
                 dt=re.search(r"\d{1,2}/\d{1,2}/\d{2,4}",when)
                 if dt:
                     day=datetime.strptime(dt[0],"%m/%d/%Y" if len(dt[0].split("/")[-1])==4 else "%m/%d/%y").date()
-                    match=team=None
+                    match=team=last=None
                 if "@" in m:
                     match=m.replace(" ","")
-                    team=None
+                    team=last=None
                 if day!=today or not match:
                     continue
-                if t and t not in ("Team","Status"):
+                if t:
                     team=t
+                    last=None
                 if not team:
                     continue
-                if "NOT YET SUBMITTED" in " ".join(fields).upper():
+                if "NOTYETSUBMITTED" in re.sub(r"\s+","","".join(fields)).upper():
                     data[match].append([team,"","Pendiente",""])
+                    last=None
                 elif p and s in ("Out","Doubtful","Questionable","Probable","Available"):
-                    data[match].append([team,p,s,r])
+                    last=[team,p,s,r]
+                    data[match].append(last)
+                elif r and not any((when,m,t,p,s)) and last:
+                    last[3]=(last[3]+" "+r).strip()
     require(data,"Sin filas verificables para hoy")
     return dict(data)
 
@@ -103,13 +121,19 @@ def injuries(f,today):
     start=eastern.replace(minute=eastern.minute//step*step,second=0,microsecond=0)
     for i in range(N["intentos_pdf"]):
         t=start-timedelta(minutes=i*step)
-        url=t.strftime("https://official.nba.com/referee/injury/Injury-Report_%Y-%m-%d_%I_%M%p.pdf")
+        suffix="AM" if t.hour<12 else "PM"
+        url=t.strftime("https://official.nba.com/referee/injury/Injury-Report_%Y-%m-%d_%I_%M")+suffix+".pdf"
         try:
             return f.get("PDF NBA "+t.strftime("%H:%M ET"),url,lambda p:pdf(p,today))
         except Exception as e:
             if "HTTP 403" in str(e) or "HTTP 429" in str(e):
                 break
     return {}
+
+def availability(entries):
+    from collections import Counter
+    labels={"Out":"baja","Available":"disponible","Questionable":"en duda","Doubtful":"dudoso","Probable":"probable","Pendiente":"reporte pendiente"}
+    return {t:dict(Counter(labels[s] for team,_,s,_ in entries if team==t)) for t in dict.fromkeys(x[0] for x in entries)}
 
 def manual(today):
     folder=Path("privado")
@@ -176,6 +200,12 @@ def snapshot(f,today):
     official=injuries(f,today) if keys else {}
     if official:
         store("PDF",official)
+    pdf_old=False
+    if keys and not official:
+        official=previous("PDF") or {}
+        pdf_old=bool(official)
+        if pdf_old:
+            f.estado["PDF guardado"]="Vencido · último reporte de la fecha"
     inj=read("Lesiones ESPN",ESPN+"injuries",lambda p:json.loads(p.read_bytes())["injuries"]) if keys else None
     if inj:
         store("Lesiones ESPN",inj,f.last["Lesiones ESPN"])
@@ -205,6 +235,8 @@ def snapshot(f,today):
             if alt:
                 report+=" · ESPN disponible"
                 store("Respaldo "+label,alt)
+        if entries and pdf_old:
+            report="Reporte guardado · vencido"
         context=[]
         for team in (a,h):
             old=c.execute("select fecha,local,sede from agenda where (local=? or visita=?) and fecha<? and estado=3 order by fecha desc limit 1",(team,team,d)).fetchone()
@@ -225,7 +257,7 @@ def snapshot(f,today):
         local=c.execute("select pv,pl from partidos where id=?",(gid,)).fetchone()
         games.append(dict(partido=label,utc=utc,estado=event.get("estado",state),fuente="Fixture Download" if fallback else ("NBA" if gid else "ESPN"),
             marcador=local or event.get("marcador") or alt_scores.get((a,h)),acta=bool(local),reporte=report,
-            lesiones=sum(bool(x[1]) for x in entries),contexto=context,linea=event.get("linea",{})))
+            disponibilidad=availability(entries),lesiones=sum(bool(x[1]) for x in entries),contexto=context,linea=event.get("linea",{})))
     if local_view:
         store("Consolidado privado",local_view)
     if keys:

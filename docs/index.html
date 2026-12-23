@@ -41,7 +41,15 @@ function render(x,offline=false){
  add(head,'b',fmt(g.utc)+' · '+g.fuente)
  add(head,'small',(['Consultar','Programado','En juego','Final'][g.estado]||'Consultar')+(g.acta?' · Acta validada':''))
  add(card,'h3',g.partido.replace('@',' @ ')+(g.marcador?' · '+g.marcador.join('–'):''))
- add(card,'p',g.reporte+' · '+g.lesiones+' registros NBA',g.reporte.includes('incompleto')?'warn':'')
+ add(card,'p',g.reporte+' · '+g.lesiones+' registros NBA',/incompleto|vencido/.test(g.reporte)?'warn':'')
+ if(g.disponibilidad&&Object.keys(g.disponibilidad).length){
+ const detail=add(card,'details','')
+ add(detail,'summary','Disponibilidad por equipo')
+ for(const [team,states] of Object.entries(g.disponibilidad)){
+ add(detail,'b',team)
+ add(detail,'p',Object.entries(states).map(([s,n])=>s==='reporte pendiente'?'Reporte pendiente':s+' · '+n).join('  /  '))
+ }
+ }
  add(card,'p',(g.linea_vencida?'Línea vencida · ':'')+'DraftKings vía ESPN · '+([g.linea.details,g.linea.overUnder!=null?'Total '+g.linea.overUnder:null].filter(Boolean).join(' · ')||'Sin línea confirmada'))
  for(const t of g.contexto)add(card,'small',t.equipo+' · Descanso '+(t.descanso??'—')+' d · '+(t.km??'—')+' km · Plantilla '+(t.plantilla??'—'))
  }

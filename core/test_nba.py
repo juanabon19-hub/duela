@@ -119,7 +119,7 @@ class NBA(unittest.TestCase):
               [(180,"New York Knicks"),(330,"NOT YET SUBMITTED")]]
         words=[dict(top=i*20,x0=x,text=t) for i,row in enumerate(rows) for x,t in row]
         with patch("pdfplumber.open") as op:
-            op.return_value.__enter__.return_value.pages=[types.SimpleNamespace(width=800,extract_words=lambda:words)]
+            op.return_value.__enter__.return_value.pages=[types.SimpleNamespace(width=800,extract_words=lambda **kw:words)]
             result=pdf(None,D)
             self.assertEqual([i[2] for i in result["NYK@BOS"]],["Out","Pendiente"])
 
@@ -182,3 +182,34 @@ class NBA(unittest.TestCase):
             out=snapshot(self.f,D)
         self.assertTrue(out["vencido"])
         self.assertEqual(out["partidos"][0]["partido"],"BOS@BKN")
+
+    def test_dos_fechas(self):
+        from types import SimpleNamespace
+        from sports.nba.hoy import availability
+        def page(rows):
+            words=[dict(top=i*20,x0=x,text=t) for i,row in enumerate(rows) for x,t in row]
+            return SimpleNamespace(width=820,extract_words=lambda **kw:words)
+        pages=[page([[(200,"Matchup"),(264,"Team"),(425,"PlayerName"),(586,"CurrentStatus"),(666,"Reason")],
+                     [(24,"12/03/2025"),(201,"BOS@NYK"),(265,"Boston Celtics"),(426,"Ejemplo"),(587,"Out"),(667,"Parte")]]),
+               page([[(667,"segunda")],[(265,"New York Knicks"),(426,"NOTYETSUBMITTED")],
+                     [(24,"12/04/2025"),(201,"DET@ATL"),(265,"Detroit Pistons"),(426,"Otro"),(587,"Available")]])]
+        with patch("pdfplumber.open") as op:
+            op.return_value.__enter__.return_value.pages=pages
+            a=pdf(None,D)
+            self.assertEqual(list(a),["BOS@NYK"])
+            self.assertEqual(a["BOS@NYK"][0][3],"Parte segunda")
+            self.assertEqual(availability(a["BOS@NYK"])["New York Knicks"],{"reporte pendiente":1})
+            self.assertEqual(list(pdf(None,date(2025,12,4))),["DET@ATL"])
+            self.assertRaises(ValueError,pdf,None,date(2025,12,5))
+
+    def test_limites_de_filas(self):
+        from types import SimpleNamespace
+        words=[dict(top=y,x0=x,text=t) for y,x,t in [
+            (10,200,"Matchup"),(10,264,"Team"),(10,425,"PlayerName"),(10,586,"CurrentStatus"),(10,666,"Reason"),
+            (40,24,"12/03/2025"),(40,201,"BOS@NYK"),(40,265,"Boston Celtics"),(40,426,"Ejemplo"),(40,587,"Out"),
+            (33,667,"A"),(47,667,"B")]]
+        page=SimpleNamespace(width=820,extract_words=lambda **kw:words,horizontal_edges=[dict(top=60,x0=421,x1=582)])
+        with patch("pdfplumber.open") as op:
+            op.return_value.__enter__.return_value.pages=[page]
+            self.assertEqual(pdf(None,D)["BOS@NYK"][0][3],"A B")
+        self.assertTrue(0<N["pdf_espacio_pt"]<1<N["pdf_margen_pt"]<10)

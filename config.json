@@ -29,6 +29,8 @@
     "lectura_bytes": 32768,
     "max_pagina_bytes": 131072,
     "km_radio": 6371,
-    "primer_mes": 10
+    "primer_mes": 10,
+    "pdf_espacio_pt": 0.5,
+    "pdf_margen_pt": 4
   }
 }
