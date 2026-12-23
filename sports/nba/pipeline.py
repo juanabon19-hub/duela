@@ -42,6 +42,12 @@ def build():
         else:
             f.estado["Historial"]="Inicio tras confirmar la primera publicación"
         data.update(coverage(c,today))
+        if data["tablas"]["errores"] or not data["tablas"]["partidos"]:
+            from sports.nba.respaldo import past
+            data["alternos"]=past(f,today)
+        data["lecturas"]=dict(f.last)
+        if data["tablas"]["errores"]:
+            f.estado["Historial"]="Parcial · consultar incidencias de actas"
         data["fuentes"]=f.estado
         data["fase"]=1
         validate(data)

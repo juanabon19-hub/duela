@@ -158,6 +158,21 @@ def snapshot(f,today):
     keys={(r[4],r[5]):r for r in rows}
     for (a,h),event in e.items():
         keys.setdefault((a,h),(None,str(today),event["estado"],event["utc"],a,h,""))
+    fresh_nba=bool(cal) and not f.estado.get("Calendario NBA","").startswith("Vencida")
+    fresh_espn=bool(e) and not f.estado.get("ESPN","").startswith("Vencida")
+    fallback=False
+    alt_scores={}
+    if not fresh_nba and not fresh_espn:
+        from sports.nba.respaldo import secondary
+        alt_ok=secondary(f,season(today),True)
+        alt_rows=c.execute("select visita,local,utc,pv,pl from alterno where fecha=?",(str(today),)).fetchall()
+        if alt_rows and (alt_ok or not keys):
+            fallback=True
+            keys={}
+            for a,h,t,pv,pl in alt_rows:
+                keys[a,h]=(None,str(today),1 if iso(t)>now() else 0,t,a,h,"")
+                if pv is not None:
+                    alt_scores[a,h]=[pv,pl]
     official=injuries(f,today) if keys else {}
     if official:
         store("PDF",official)
@@ -208,22 +223,19 @@ def snapshot(f,today):
                 local_view[label]["linea"]={"valor":corr["valor"],"momio":corr["momio"],"jugador":corr["jugador"],"fuente":"Manual"}
             local_view[label]["manual"].append(corr)
         local=c.execute("select pv,pl from partidos where id=?",(gid,)).fetchone()
-        games.append(dict(partido=label,utc=utc,estado=event.get("estado",state),fuente="NBA" if gid else "ESPN",
-            marcador=local or event.get("marcador"),acta=bool(local),reporte=report,
+        games.append(dict(partido=label,utc=utc,estado=event.get("estado",state),fuente="Fixture Download" if fallback else ("NBA" if gid else "ESPN"),
+            marcador=local or event.get("marcador") or alt_scores.get((a,h)),acta=bool(local),reporte=report,
             lesiones=sum(bool(x[1]) for x in entries),contexto=context,linea=event.get("linea",{})))
     if local_view:
         store("Consolidado privado",local_view)
     if keys:
         f.estado["Líneas ESPN"] = str(sum(bool(g["linea"]) for g in games))+" de "+str(len(keys))+" partidos con línea de DraftKings"
         f.estado["Plantillas ESPN"]=str(len(squads))+" de "+str(len({t for k in keys for t in k}))+" equipos"
-    stale=not cal and "ESPN" not in f.last or any(f.estado.get(k,"").startswith("Vencida") for k in ("Calendario NBA","ESPN"))
-    if not cal and "ESPN" not in f.last:
-        saved=previous("Jornada")
-        if saved:
-            games=saved
-        stale=True
-    if not games and not cal and not e:
-        stale=True
+    stale=not (fresh_nba or fresh_espn or (fallback and alt_ok))
+    if stale and not games:
+        games=previous("Jornada") or []
+    if fallback:
+        f.estado["Calendario de respaldo"]="Solo horarios y marcadores disponibles · sin actas"
     if not stale:
         store("Jornada",games)
     for g in games:

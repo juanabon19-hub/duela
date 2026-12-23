@@ -5,6 +5,9 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
+if os.name=="nt":
+    binaries=Path(os.environ.get("ProgramFiles",r"C:\Program Files"))
+    os.environ["PATH"]=os.pathsep.join([str(binaries/"Git"/"cmd"),str(binaries/"GitHub CLI"),os.environ.get("PATH","")])
 sys.path.insert(0,str(ROOT))
 C = json.loads(Path("config.json").read_text())
 LOCAL = Path("datos")

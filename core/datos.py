@@ -45,9 +45,10 @@ def items(path,key):
         buf=""
         while True:
             chunk=f.read(N["lectura_bytes"])
-            require(chunk,"Lista ausente: "+key)
+            require(chunk,"Lista ausente: "+str(key))
             buf=buf[-128:]+chunk
-            m=re.search('"'+key+r'"\s*:\s*\[',buf)
+            m=re.match(r"\s*\[",buf) if key is None else re.search('"'+key+r'"\s*:\s*\[',buf)
+            require(key is not None or m,"Lista JSON ausente")
             if m:
                 buf=buf[m.end():]
                 break
@@ -106,6 +107,8 @@ class Fuente:
             except Exception as e:
                 path.unlink(missing_ok=True)
                 msg="HTTP "+str(e.code) if isinstance(e,HTTPError) else (type(e).__name__ if isinstance(e,OSError) else str(e)[:150])
+                if isinstance(e,HTTPError):
+                    e.close()
                 if isinstance(e,HTTPError) and e.code in N["sin_reintento"]:
                     break
                 if not isinstance(e,OSError):

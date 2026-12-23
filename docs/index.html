@@ -17,8 +17,8 @@ footer{padding-top:16px}nav{justify-content:start}a{text-decoration:none}a:hover
 <header><b>◉ DUELA NBA</b><nav><a href="#jornada">Jornada</a><a href="#datos">Cobertura</a><button id="refresh">Verificar</button></nav></header>
 <h1 id="jornada">Jornada NBA</h1><p id="stamp"></p><p class="warn" id="alerta" role="status">Consultando el último corte…</p>
 <div id="games"></div>
-<h2 id="datos">Cobertura histórica</h2><section><div class="scroll"><table><thead><tr><th>Temporada</th><th>Regular</th><th>Actas</th><th>Con jugadas</th><th>Minutos por cuarto</th><th>Posesiones est.</th><th>Series cerradas</th><th>Estado</th></tr></thead><tbody id="years"></tbody></table></div>
-<p>Actas incluye temporada regular, final de Copa, play-in y playoffs. Las demás columnas cuentan partidos con el detalle indicado. Las posesiones se estiman por cambios de control.</p>
+<h2 id="datos">Cobertura histórica</h2><section><div class="scroll"><table><thead><tr><th>Temporada</th><th>Regular</th><th>Marcadores alternos</th><th>Actas</th><th>Con jugadas</th><th>Minutos por cuarto</th><th>Posesiones est.</th><th>Series cerradas</th><th>Estado</th></tr></thead><tbody id="years"></tbody></table></div>
+<p>Los marcadores alternos de Fixture Download son referencias independientes. No cuentan como actas verificadas. La columna Actas incluye temporada regular, final de Copa, play-in y playoffs. Las demás columnas cuentan partidos con el detalle indicado. Las posesiones se estiman por cambios de control.</p>
 <div id="counts"></div></section>
 <h2>Estado de las fuentes</h2><section id="sources"></section>
 <details><summary>Incidencias recientes</summary><div id="errors"></div></details>
@@ -33,7 +33,7 @@ function render(x,offline=false){
  for(const id of ['games','years','counts','sources','errors'])el(id).replaceChildren()
  const age=Math.floor((Date.now()-Date.parse(x.utc))/60000)
  el('jornada').textContent='Jornada · '+x.fecha.split('-').reverse().join('/')
- el('stamp').textContent=x.partidos.length+' partidos · Publicación '+fmt(x.utc,true)+' CDMX · hace '+age+' min'
+ el('stamp').textContent=(x.vencido&&!x.partidos.length?'Calendario sin confirmar':x.partidos.length+' partidos')+' · Publicación '+fmt(x.utc,true)+' CDMX · hace '+age+' min'
  el('alerta').textContent=offline?'Sin conexión · Última copia guardada':x.vencido||age>=x.minutos||age<0?'Corte vencido o parcial · Solo consulta':''
  if(!x.partidos.length)add(el('games'),'p',x.vencido?'Calendario sin confirmar':'Sin partidos en el calendario consultado')
  for(const g of x.partidos){
@@ -47,7 +47,7 @@ function render(x,offline=false){
  }
  for(const y of x.temporadas){
  const row=add(el('years'),'tr','')
- for(const v of [y.anio+'–'+String(y.anio+1).slice(2),y.regular+'/'+x.meta,y.total,y.jugadas,y.minutos,y.posesiones,y.series+'/15',y.completa?'Verificada':'Pendiente'])add(row,'td',v,v==='Pendiente'?'warn':'')
+ for(const v of [y.anio+'–'+String(y.anio+1).slice(2),y.regular+'/'+x.meta,x.alternos?.[y.anio]??'—',y.total,y.jugadas,y.minutos,y.posesiones,y.series+'/15',y.completa?'Verificada':'Pendiente'])add(row,'td',v,v==='Pendiente'?'warn':'')
  }
  for(const [name,total] of Object.entries(x.tablas)){const cell=add(el('counts'),'div',name);add(cell,'b',total.toLocaleString('es-MX'))}
  for(const [name,status] of Object.entries(x.fuentes)){const row=add(el('sources'),'p','','row');add(row,'span',name);add(row,'span',status+(x.lecturas[name]?' · '+fmt(x.lecturas[name],true):''),/Error|Vencid/.test(status)?'warn':'')}

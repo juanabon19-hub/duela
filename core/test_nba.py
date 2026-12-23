@@ -152,3 +152,33 @@ class NBA(unittest.TestCase):
         self.assertNotIn("SECRETO",json.dumps(data))
         local=self.c.execute("select contenido from cortes where fuente='Consolidado privado'").fetchone()[0]
         self.assertIn("SECRETO",local)
+
+    def test_respaldo(self):
+        from sports.nba.hoy import snapshot
+        from sports.nba.respaldo import fixtures
+        row=dict(AwayTeam="New York Knicks",HomeTeam="Boston Celtics",DateUtc="2025-12-04 01:00:00Z",HomeTeamScore=90,AwayTeamScore=89)
+        self.path.write_text(json.dumps([row]))
+        def fake(name,url,parse,*args):
+            if name.startswith("Fixture"):
+                return parse(self.path)
+            raise ValueError("HTTP 403")
+        with patch.object(self.f,"get",side_effect=fake):
+            out=snapshot(self.f,D)
+        self.assertFalse(out["vencido"])
+        game=out["partidos"][0]
+        self.assertEqual(game["partido"],"NYK@BOS")
+        self.assertFalse(game["acta"])
+        self.assertEqual(game["linea"],{})
+        self.assertEqual(self.c.execute("select count(*) from partidos").fetchone()[0],0)
+        self.path.write_text(json.dumps([row,row]))
+        self.assertRaises(ValueError,fixtures,self.path,2025)
+        self.assertRaises(ValueError,fixtures,self.path,2024)
+
+    def test_archivo_usuario(self):
+        from sports.nba.hoy import snapshot
+        manual(D)
+        Path("privado/nba-2025.json").write_text(json.dumps([dict(AwayTeam="Boston Celtics", HomeTeam="Brooklyn Nets",DateUtc=T)]))
+        with patch.object(self.f,"get",side_effect=ValueError):
+            out=snapshot(self.f,D)
+        self.assertTrue(out["vencido"])
+        self.assertEqual(out["partidos"][0]["partido"],"BOS@BKN")

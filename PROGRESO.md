@@ -13,3 +13,5 @@ Pendiente — Validar jornada real en la PC, cobertura de tres temporadas y publ
 Errores — Consultar datos/tarea.log y errores de SQLite. No se han probado los servicios en vivo aquí.
 Proyecciones, picks y lectura de Stake desactivados.
 Pruebas — 19 controles locales superados con datos de prueba. Integración y respaldo de pantalla comprobados en simulación.
+
+Fase 1 · Calendarios y actas con HTTP 403, NBA Stats sin respuesta. Respaldo de Fixture Download y copia local preparados. 21 pruebas simuladas aprobadas. Pendiente verificar red, datos y cobertura en Windows.
