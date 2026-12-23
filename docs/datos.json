@@ -125,11 +125,10 @@
   ],
   "vencido": false,
   "lecturas": {
-    "Fixture Download 2026\u201327": "2026-12-23T02:38:45.180966+00:00",
-    "PDF NBA 21:45 ET": "2026-12-23T02:46:26.969386+00:00",
+    "Fixture Download 2026\u201327": "2026-12-23T03:01:30.145656+00:00",
+    "PDF NBA 22:00 ET": "2026-12-23T03:01:34.204212+00:00",
     "Calendario ESPN v\u00eda SDV": "2026-12-23T02:49:11.235765+00:00",
-    "ESPN Core DAL@GSW": "2026-12-23T02:49:18.729005+00:00",
-    "SDV \u00b7 acciones 2026": "2026-12-23T02:49:21.402126+00:00"
+    "ESPN Core DAL@GSW": "2026-12-23T02:49:18.729005+00:00"
   },
   "sdv": [
     {
@@ -201,6 +200,11 @@
       "acciones": 0,
       "plantillas": 0,
       "archivos": {
+        "acciones": [
+          0,
+          null,
+          "Error \u00b7 TimeoutError"
+        ],
         "equipos": [
           2642,
           "2026-12-23T02:39:17.036112+00:00",
@@ -243,7 +247,7 @@
     "cajas": 0,
     "minutos": 0,
     "detalle": 0,
-    "cortes": 31,
+    "cortes": 35,
     "errores": 5,
     "jugadas": 0,
     "plantillas": 0
@@ -311,22 +315,22 @@
   "fuentes": {
     "Calendario NBA": "Error \u00b7 HTTP 403",
     "ESPN": "Error \u00b7 HTTP 403",
-    "Fixture Download 2026\u201327": "Cach\u00e9 vigente",
-    "PDF NBA 21:45 ET": "Cach\u00e9 vigente",
+    "Fixture Download 2026\u201327": "Actualizada",
+    "PDF NBA 22:00 ET": "Actualizada",
     "Lesiones ESPN": "Error \u00b7 HTTP 403",
-    "Calendario ESPN v\u00eda SDV": "Actualizada",
-    "ESPN Core DAL@GSW": "Actualizada",
+    "Calendario ESPN v\u00eda SDV": "Cach\u00e9 vigente",
+    "ESPN Core DAL@GSW": "Cach\u00e9 vigente",
     "L\u00edneas ESPN": "1 con l\u00ednea \u00b7 0 sin l\u00ednea verificable \u00b7 0 sin confirmar \u00b7 2 fuera de prepartido",
     "Plantillas ESPN": "0 de 6 confirmadas \u00b7 consulta pausada por rechazo HTTP",
     "Calendario de respaldo": "Solo horarios y marcadores disponibles \u00b7 sin actas",
     "Actas NBA": "Pausa tras rechazo HTTP \u00b7 se conserva la \u00faltima copia",
-    "SDV \u00b7 acciones 2026": "642472 filas",
+    "SDV \u00b7 acciones 2025": "Error \u00b7 TimeoutError",
     "Plantillas de respaldo": "6 equipos de archivo SDV \u00b7 sin confirmar para hoy",
     "Historial": "Parcial \u00b7 consultar incidencias de actas"
   },
   "fase": 1,
-  "utc": "2026-12-23T02:51:09.363152+00:00",
-  "id": "53319759c2664303916b342895945b0f",
+  "utc": "2026-12-23T03:05:59.634641+00:00",
+  "id": "d58a0b02e2804768b3b5f8bf03624a5d",
   "minutos": 15,
   "refresco": 60
 }
