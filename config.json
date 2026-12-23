@@ -1,0 +1,4 @@
+{
+  "minutos": 15, "confirmaciones": 3, "espera_pages_s": 600,
+  "consulta_s": 15, "timeout_s": 20, "refresco_s": 60
+}

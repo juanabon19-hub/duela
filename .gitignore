@@ -1,0 +1,9 @@
+/datos/
+/privado/
+/.venv/
+__pycache__/
+*.pyc
+.env*
+*.log
+*.zip
+*.tmp

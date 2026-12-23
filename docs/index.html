@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es-MX">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duela NBA · Publicación</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0,#103337,transparent 60%),#08131e;color:#eff8ff;min-height:100vh;font:16px/1.5 system-ui}
+main{margin:auto;width:min(92%,720px);padding:8vh 0}header,footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+b{letter-spacing:.14em;color:#65e2cb}header{border-bottom:1px solid #354958;padding-bottom:1.4rem}small,p,footer{color:#b4c7d5}h1{font-size:clamp(26px,5vw,38px);letter-spacing:-.04em;margin:2.5rem 0 1rem}
+section{background:#122435;border:1px solid #324858;border-radius:18px;padding:clamp(16px,4vw,32px)}time{display:block;font-size:clamp(33px,8vw,60px);font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#estado{color:#ffc38b}#estado.ok{color:#65e2cb}footer{font-size:.9rem;margin-top:20px}button{background:#68e2ce;color:#09212b;border:0;border-radius:9px;font:inherit;font-weight:700;cursor:pointer;padding:10px 16px}
+</style>
+<main>
+<header><b>◉ &nbsp; DUELA NBA</b><small>FASE 0 &nbsp; / &nbsp; PRUEBA</small></header>
+<h1>Estado de publicación</h1>
+<section>
+<strong id="estado" role="status">Consultando GitHub Pages…</strong>
+<time id="hora">—</time>
+<span id="fecha"></span>
+<p id="edad"></p>
+<footer><span id="ciclo">Hora de Ciudad de México</span><button id="revisar">Verificar ahora</button></footer>
+</section>
+<p>Esta prueba comprueba que los datos llegan desde la computadora a la página pública. Las proyecciones y los picks siguen desactivados.</p>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+let last, timer, error=false
+function draw(){
+ const s=el("estado")
+ s.className=""
+ if(!last){s.textContent=error?"Sin datos confirmados. Revisa la conexión o espera el primer corte.":"Esperando el primer corte";return}
+ const date=new Date(last.utc), zone={timeZone:"America/Mexico_City"}
+ const age=Math.floor((Date.now()-date)/60000)
+ el("hora").textContent=date.toLocaleTimeString("es-MX",{...zone,hourCycle:"h23",hour:"2-digit",minute:"2-digit",second:"2-digit"})
+ el("fecha").textContent=date.toLocaleDateString("es-MX",{...zone,dateStyle:"long"})+" · CDMX"
+ el("edad").textContent=age<0?"Revisa la hora del dispositivo":"Última actualización correcta hace "+age+" min"
+ el("ciclo").textContent="Intervalo previsto de "+last.minutos+" min"
+ if(error)s.textContent="Falló la consulta · Último dato guardado"
+ else if(age<0||age>=last.minutos)s.textContent="Pendiente de actualización"
+ else{s.textContent="Corte vigente";s.className="ok"}
+}
+async function check(){
+ clearTimeout(timer)
+ el("revisar").disabled=true
+ try{
+ const r=await fetch("datos.json?t="+Date.now(),{cache:"no-store",signal:AbortSignal.timeout(20000)})
+ if(!r.ok)throw Error()
+ const d=await r.json()
+ if(!d.id||!Number.isFinite(Date.parse(d.utc))||!(d.minutos>0&&d.refresco>0)||(last&&d.utc<last.utc))throw Error()
+ last=d;error=false
+ try{localStorage.setItem("duela0",JSON.stringify(d))}catch{}
+ }catch{error=true}
+ draw()
+ el("revisar").disabled=false
+ timer=setTimeout(check,(last?.refresco||60)*1000)
+}
+try{last=JSON.parse(localStorage.getItem("duela0"))}catch{}
+el("revisar").onclick=check
+check()
+</script>
+</html>
